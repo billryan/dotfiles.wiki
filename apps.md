@@ -116,3 +116,7 @@ brew install pandoc pandoc-citeproc
 
 - exiftool
 - imagemagick
+
+## HTTP
+
+- [jkbrzt/httpie: CLI HTTP client](https://github.com/jkbrzt/httpie)
