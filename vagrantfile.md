@@ -129,3 +129,96 @@ Vagrant.configure(2) do |config|
   # SHELL
 end
 ```
+
+## Development
+
+### Setup
+
+```
+#!/bin/sh
+
+echo "Provisioning virtual machine for development..."
+apt-get update -q
+
+echo "Installing core utilities..."
+apt-get install -y coreutils
+
+echo "Installing basic command utilities..."
+apt-get install -y wget curl aria2 git tmux zsh dnsutils htop tree
+```
+
+### Java
+
+```
+#!/bin/bash
+
+## Java Development Environment https://gist.github.com/tinkerware/cf0c47bb69bf42c2d740
+
+apt-get -y -q update
+apt-get -y -q upgrade
+apt-get -y -q install software-properties-common htop
+add-apt-repository ppa:webupd8team/java
+apt-get -y -q update
+echo oracle-java8-installer shared/accepted-oracle-license-v1-1 select true | sudo /usr/bin/debconf-set-selections
+echo oracle-java7-installer shared/accepted-oracle-license-v1-1 select true | sudo /usr/bin/debconf-set-selections
+apt-get -y -q install oracle-java8-installer
+apt-get -y -q install oracle-java7-installer
+update-java-alternatives -s java-8-oracle
+```
+
+### Docker
+
+```
+#!/bin/sh
+
+echo "Installing docker..."
+apt-get install -y apt-transport-https ca-certificates
+apt-key adv --keyserver hkp://p80.pool.sks-keyservers.net:80 --recv-keys 58118E89F3A912897C070ADBF76221572C52609D
+
+cat << "EOF" > /etc/apt/sources.list.d/docker.list
+deb https://apt.dockerproject.org/repo ubuntu-trusty main
+EOF
+
+apt-get update
+apt-get install -y apparmor linux-image-extra-$(uname -r)
+apt-get install -y docker-engine
+
+echo "add user vagrant to docker group..."
+gpasswd -a vagrant docker
+```
+
+### Python
+
+```
+#!/bin/sh
+
+echo "Installing pyenv..."
+curl -L https://raw.githubusercontent.com/yyuu/pyenv-installer/master/bin/pyenv-installer | bash
+
+cat << "EOF" >> $HOME/.zshrc
+# pyenv
+export PATH="$HOME/.pyenv/bin:$PATH"
+eval "$(pyenv init -)"
+eval "$(pyenv virtualenv-init -)"
+EOF
+```
+
+### ZSH
+
+```
+#!/bin/sh
+
+echo "Installing oh-my-zsh..."
+git clone git://github.com/robbyrussell/oh-my-zsh.git ~/.oh-my-zsh
+cp ~/.oh-my-zsh/templates/zshrc.zsh-template ~/.zshrc
+```
+
+### clean
+
+```
+#!/bin/sh
+
+echo "Clean installed packages..."
+apt-get clean
+rm -rf /var/cache/apt/* /var/lib/apt/lists/*
+```
